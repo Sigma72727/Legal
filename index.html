@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Código Penal | Base de Datos Completa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: #0f172a;
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --danger: #f43f5e;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); }
+
+        header {
+            padding: 50px 20px;
+            text-align: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+        }
+
+        .nav-container {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            max-width: 1000px;
+            margin: -30px auto 40px;
+            padding: 0 20px;
+        }
+
+        .glass-controls {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 16px;
+            outline: none;
+        }
+
+        .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+        .section-title { font-size: 1.8rem; color: var(--accent); margin: 40px 0 20px; border-left: 4px solid var(--accent); padding-left: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+        
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+
+        .art-num { color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+        .art-name { font-size: 1.2rem; font-weight: 700; margin: 5px 0 12px; }
+        .art-desc { font-size: 0.9rem; color: var(--text-dim); flex-grow: 1; margin-bottom: 20px; }
+
+        .tags { display: flex; gap: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; }
+        .tag { flex: 1; text-align: center; padding: 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+        .tag-ante { background: rgba(244, 63, 94, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+        .tag-multa { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .tag-none { opacity: 0.2; color: #666; border: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CÓDIGO PENAL</h1>
+    <p style="color: var(--text-dim)">PANELES: STAFF Y POLICE | TOTAL ARTÍCULOS: 1 - 93</p>
+</header>
+
+<div class="nav-container">
+    <div class="glass-controls">
+        <select id="catF" onchange="render()">
+            <option value="all">Todos los Títulos</option>
+            <option value="T1">I: Tráfico</option>
+            <option value="T2">II: Robo</option>
+            <option value="T3">III: Convivencia</option>
+            <option value="T4">IV: Seg. Ciudadana</option>
+            <option value="T5">V: Seg. Pública</option>
+            <option value="T6">VI: Medio Ambiente</option>
+            <option value="T7">VII: Funcionarios</option>
+            <option value="T8">VIII: Corrupción</option>
+        </select>
+        <input type="text" id="searchF" placeholder="Buscar por nombre o número de artículo..." onkeyup="render()">
+    </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+    const database = [
+        // TÍTULO I: DELITOS DE TRÁFICO
+        { t: "T1", a: 1, n: "Giro Indebido", d: "No seguir señales o seguridad al girar.", m: "$50.000", isA: false },
+        { t: "T1", a: 2, n: "Sentido Contrario", d: "Circular en dirección opuesta a la vía.", m: "$250.000", isA: false },
+        { t: "T1", a: 3, n: "Zonas no Habilitadas", d: "Estacionar donde está prohibido.", m: "$100.000", isA: false },
+        { t: "T1", a: 4, n: "Ignorar Señalizaciones", d: "No respetar altos o semáforos.", m: "$110.000", isA: false },
+        { t: "T1", a: 5, n: "Obstruir Emergencia", d: "Impedir paso a ambulancias o bomberos.", m: "$300.000", isA: false },
+        { t: "T1", a: 6, n: "Omitir Control Tráfico", d: "No detenerse en puntos policiales.", m: "$200.000", isA: false },
+        { t: "T1", a: 7, n: "Exceso de Velocidad", d: "Sobrepasar límites establecidos.", m: "$300.000", isA: false },
+        { t: "T1", a: 8, n: "Conducción Temeraria", d: "Maniobras arriesgadas y peligrosas.", m: "$200.000", isA: true },
+        { t: "T1", a: 9, n: "Alcohol en la Conducción", d: "Concentración excedente al límite legal.", m: "$200.000", isA: true },
+        { t: "T1", a: 10, n: "Sustancias Alucinógenas", d: "Conducir bajo drogas que alteran percepción.", m: "$200.000", isA: true },
+        { t: "T1", a: 11, n: "Sin Medidas Seguridad", d: "No usar casco o cinturón.", m: "$150.000", isA: false },
+        { t: "T1", a: 12, n: "Ignorar Señales Policía", d: "Interferir con labor de tránsito.", m: "$150.000", isA: false },
+        { t: "T1", a: 13, n: "Estado de Embriaguez", d: "Capacidad de manejo reducida.", m: "$80.000", isA: true },
+        { t: "T1", a: 14, n: "Sin Licencia", d: "Conducir sin permiso válido.", m: "$115.000", isA: false },
+        { t: "T1", a: 15, n: "Mal Estacionado", d: "Afectar movilidad de otros.", m: "$78.000", isA: false },
+        { t: "T1", a: 16, n: "Matrícula Tapada", d: "No visible para identificación.", m: "$90.000", isA: false },
+        { t: "T1", a: 17, n: "Adelantamiento Indebido", d: "En lugares prohibidos.", m: "$115.000", isA: false },
+        { t: "T1", a: 18, n: "Uso Excesivo Bocina", d: "Causa distracción y molestias.", m: "$55.000", isA: false },
+        { t: "T1", a: 19, n: "Circular Marcha Atrás", d: "En áreas no permitidas.", m: "$60.000", isA: false },
+        { t: "T1", a: 20, n: "Evadir Control Policial", d: "Acción evasiva y peligrosa.", m: "$120.000", isA: true },
+
+        // TÍTULO II: DELITOS DE ROBO
+        { t: "T2", a: 21, n: "Receptación", d: "Comercio de bienes ilícitos.", m: "$800.000", isA: true },
+        { t: "T2", a: 22, n: "Robo con Intimidación", d: "Amenazas sin violencia física.", m: "$300.000", isA: true },
+        { t: "T2", a: 23, n: "Robo con Violencia", d: "Uso de fuerza física.", m: "$430.000", isA: true },
+        { t: "T2", a: 24, n: "Abuso de Confianza", d: "Aprovechar relación previa.", m: "$500.000", isA: true },
+        { t: "T2", a: 25, n: "Lugar Habitado", d: "Robo con personas presentes.", m: "$600.000", isA: true },
+        { t: "T2", a: 26, n: "Hurto", d: "Sustracción sin violencia.", m: "$100.000", isA: true },
+        { t: "T2", a: 27, n: "Robo con Fuerza", d: "Ingreso forzado o cerraduras rotas.", m: "$750.000", isA: true },
+        { t: "T2", a: 28, n: "Robo por Sorpresa", d: "Método que impide defensa.", m: "$600.000", isA: true },
+        { t: "T2", a: 29, n: "Mano Armada", d: "Uso de armas en vía pública.", m: "$550.000", isA: true },
+        { t: "T2", a: 30, n: "Portar Elementos Delictivos", d: "Ganzúas, cuchillos, etc.", m: "$200.000", isA: true },
+        { t: "T2", a: 31, n: "Robo Calificado", d: "Circunstancias agravantes.", m: "$1.500.000", isA: true },
+
+        // TÍTULO III: VIOLENCIA Y ORDEN
+        { t: "T3", a: 32, n: "Acoso Sexual", d: "Entorno hostil o degradante.", m: "$600.000", isA: true },
+        { t: "T3", a: 33, n: "Exhibicionismo", d: "Mostrar órganos en público.", m: "$150.000", isA: true },
+        { t: "T3", a: 34, n: "Suplantación Identidad", d: "Hacerse pasar por otro.", m: "$1.200.000", isA: true },
+        { t: "T3", a: 35, n: "Obstrucción Justicia", d: "Falsificar pruebas/evidencia.", m: "$1.500.000", isA: true },
+        { t: "T3", a: 36, n: "Cohecho", d: "Soborno a funcionario público.", m: "$500.000", isA: true },
+        { t: "T3", a: 37, n: "Falsedad Documental", d: "Alterar documentos para engaño.", m: "$700.000", isA: true },
+        { t: "T3", a: 38, n: "Alteración Orden Público", d: "Disturbios o manifestaciones.", m: "$400.000", isA: true },
+        { t: "T3", a: 39, n: "Amenaza de Muerte", d: "Manifestar intención letal.", m: "$600.000", isA: true },
+        { t: "T3", a: 40, n: "Maltrato Animal", d: "Causar sufrimiento a animales.", m: "$550.000", isA: true },
+        { t: "T3", a: 41, n: "Ocultación Identidad", d: "Evitar reconocimiento en delito.", m: "$250.000", isA: true },
+        { t: "T3", a: 42, n: "Allanamiento Morada", d: "Ingreso sin autorización.", m: "$800.000", isA: true },
+        { t: "T3", a: 43, n: "Delito de Racismo", d: "Discriminación u ofensa étnica.", m: "$500.000", isA: true },
+        { t: "T3", a: 44, n: "Intento de Violación", d: "Actos dirigidos no consumados.", m: "$800.000", isA: true },
+        { t: "T3", a: 45, n: "Violación", d: "Acto sexual sin consentimiento.", m: "$3.000.000", isA: true },
+        { t: "T3", a: 46, n: "Circulando sin DNI", d: "Falta de identificación.", m: "$200.000", isA: false },
+        { t: "T3", a: 47, n: "Fraude o Engaño", d: "Engañar para beneficio propio.", m: "$150.000", isA: true },
+
+        // TÍTULO IV: SEGURIDAD CIUDADANA
+        { t: "T4", a: 48, n: "Arma Blanca llegal", d: "Poseer sin debida autorización.", m: "$300.000", isA: true },
+        { t: "T4", a: 49, n: "Arma Fuego llegal", d: "Sin licencia o autorización.", m: "$800.000", isA: true },
+        { t: "T4", a: 50, n: "Posesión Estupefacientes", d: "Uso indebido de sustancias.", m: "$800.000", isA: true },
+        { t: "T4", a: 51, n: "Posesión Drogas", d: "Cantidades menores al tráfico.", m: "$400.000", isA: true },
+        { t: "T4", a: 52, n: "Tráfico de Drogas", d: "Más de 10 unidades poseídas.", m: "$1.000.000", isA: true },
+        { t: "T4", a: 53, n: "Consumo Vía Pública", d: "Afecta orden en espacios comunes.", m: "$350.000", isA: false },
+        { t: "T4", a: 92, n: "Intento Homicidio Func.", d: "Actos contra vida de autoridad.", m: "$4.000.000", isA: true },
+        { t: "T4", a: 93, n: "Homicidio Funcionario", d: "Muerte intencional o negligencia.", m: "$5.000.000", isA: true },
+
+        // TÍTULO V: SEGURIDAD PÚBLICA
+        { t: "T5", a: 54, n: "Ciberterrorismo", d: "Ataques a infraestructura crítica.", m: "$2.000.000", isA: true },
+        { t: "T5", a: 55, n: "Amenaza de Bomba", d: "Comunicaciones falsas para alarma.", m: "$900.000", isA: true },
+        { t: "T5", a: 56, n: "Secuestro", d: "Privación ilegal de libertad.", m: "$2.500.000", isA: true },
+        { t: "T5", a: 57, n: "Sabotaje", d: "Daño deliberado a instalaciones.", m: "$1.500.000", isA: true },
+        { t: "T5", a: 58, n: "Terrorismo", d: "Planificación de actos violentos.", m: "$3.500.000", isA: true },
+        { t: "T5", a: 59, n: "Amenazas Graves", d: "Daño serio a integridad/propiedad.", m: "$1.200.000", isA: true },
+        { t: "T5", a: 60, n: "Intimidación Pública", d: "Manifestaciones que causan miedo.", m: "$700.000", isA: true },
+        { t: "T5", a: 61, n: "Incendio Intencional", d: "Provocar fuego deliberadamente.", m: "$1.200.000", isA: true },
+        { t: "T5", a: 62, n: "Trata de Personas", d: "Explotación mediante engaño.", m: "$2.500.000", isA: true },
+        { t: "T5", a: 63, n: "Fabricación de Bombas", d: "Preparación de explosivos.", m: "$1.800.000", isA: true },
+        { t: "T5", a: 64, n: "Extorsión", d: "Obtener bienes mediante coacción.", m: "$1.800.000", isA: true },
+        { t: "T5", a: 90, n: "Homicidio", d: "Causar la muerte de una persona.", m: "$3.500.000", isA: true },
+        { t: "T5", a: 91, n: "Intento de Homicidio", d: "Actos sin muerte concretada.", m: "$2.500.000", isA: true },
+
+        // TÍTULO VI: MEDIO AMBIENTE
+        { t: "T6", a: 65, n: "Maltrato Animal Grave", d: "Lesiones o muerte injustificada.", m: "$400.000", isA: true },
+        { t: "T6", a: 66, n: "Pesca llegal", d: "Sin permisos o en zonas vedadas.", m: "$700.000", isA: false },
+        { t: "T6", a: 67, n: "Residuos Peligrosos", d: "Manejo inadecuado de tóxicos.", m: "$800.000", isA: true },
+        { t: "T6", a: 68, n: "Construcción Ilegal", d: "Obras en áreas protegidas.", m: "$1.000.000", isA: true },
+        { t: "T6", a: 69, n: "Contaminación", d: "Emitir sustancias contaminantes.", m: "$600.000", isA: true },
+        { t: "T6", a: 70, n: "Deforestación Ilegal", d: "Destruir áreas forestales.", m: "$1.200.000", isA: true },
+        { t: "T6", a: 71, n: "Tráfico Especies", d: "Comercio de animales protegidos.", m: "$900.000", isA: true },
+        { t: "T6", a: 72, n: "Vertido Tóxico", d: "Liberar químicos en fuentes de agua.", m: "$1.000.000", isA: true },
+
+        // TÍTULO VII: FUNCIONARIOS PÚBLICOS
+        { t: "T7", a: 73, n: "Negligencia Función", d: "Incumplimiento grave de deberes.", m: "$120.000", isA: true },
+        { t: "T7", a: 74, n: "Desacato Autoridad", d: "Desobedecer órdenes legales.", m: "$125.000", isA: false },
+        { t: "T7", a: 75, n: "Falso Testimonio", d: "Mentir en proceso judicial.", m: "$75.000", isA: true },
+        { t: "T7", a: 76, n: "Insulto Funcionario", d: "Menoscabar dignidad con ofensas.", m: "$100.000", isA: false },
+        { t: "T7", a: 77, n: "Resistirse al Arresto", d: "Oponerse a detención legal.", m: "$50.000", isA: true },
+        { t: "T7", a: 78, n: "Huir de la Policía", d: "Obstruir labor policial.", m: "$30.000", isA: true },
+        { t: "T7", a: 79, n: "Impago de Multas", d: "Falta de cumplimiento legal.", m: "$100.000", isA: false },
+        { t: "T7", a: 80, n: "Prevaricación", d: "Actuar con parcialidad ilegal.", m: "$200.000", isA: true },
+
+        // TÍTULO VIII: CORRUPCIÓN
+        { t: "T8", a: 81, n: "Abuso de Autoridad", d: "Uso indebido de poder.", m: "$1.200.000", isA: true },
+        { t: "T8", a: 82, n: "Agredir a Civil", d: "Daño físico o moral.", m: "$100.000", isA: true },
+        { t: "T8", a: 83, n: "Violación Confidencial.", d: "Divulgar info sensible.", m: "$1.000.000", isA: true },
+        { t: "T8", a: 84, n: "Denegación de Auxilio", d: "No ayudar en emergencia.", m: "$250.000", isA: true },
+        { t: "T8", a: 85, n: "Fraude Público", d: "Desvío de recursos estatales.", m: "$1.500.000", isA: true },
+        { t: "T8", a: 86, n: "Banda Criminal", d: "Pertenecer a delincuencia org.", m: "$600.000", isA: true },
+        { t: "T8", a: 87, n: "Venta Incautados", d: "Sustracción de bienes custodiados.", m: "$1.200.000", isA: true },
+        { t: "T8", a: 88, n: "Ebriedad en Servicio", d: "En cargo público bajo efectos.", m: "$400.000", isA: true },
+        { t: "T8", a: 89, n: "Acosar a un Civil", d: "Conductas persistentes de temor.", m: "$150.000", isA: true }
+    ];
+
+    const titles = {
+        T1: "Título I: Delitos de Tráfico",
+        T2: "Título II: Delitos de Robo",
+        T3: "Título III: Convivencia y Orden",
+        T4: "Título IV: Seguridad Ciudadana",
+        T5: "Título V: Seguridad Pública",
+        T6: "Título VI: Medio Ambiente",
+        T7: "Título VII: Delitos contra Funcionarios",
+        T8: "Título VIII: Delitos de Corrupción"
+    };
+
+    function render() {
+        const app = document.getElementById('app');
+        const search = document.getElementById('searchF').value.toLowerCase();
+        const filter = document.getElementById('catF').value;
+        app.innerHTML = '';
+
+        const activeCats = filter === 'all' ? Object.keys(titles) : [filter];
+
+        activeCats.forEach(cat => {
+            const items = database.filter(i => 
+                i.t === cat && 
+                (i.n.toLowerCase().includes(search) || i.a.toString().includes(search))
+            );
+
+            if (items.length > 0) {
+                let html = `<div class="section-title">${titles[cat]}</div><div class="grid">`;
+                items.forEach(i => {
+                    html += `
+                        <div class="card">
+                            <span class="art-num">ARTÍCULO ${i.a}</span>
+                            <div class="art-name">${i.n}</div>
+                            <div class="art-desc">${i.d}</div>
+                            <div class="tags">
+                                <div class="tag ${i.isA ? 'tag-ante' : 'tag-none'}">Antecedente</div>
+                                <div class="tag tag-multa">Multa: ${i.m}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                app.innerHTML += html;
+            }
+        });
+    }
+
+    render();
+</script>
+
+</body>
+</html>
